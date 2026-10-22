@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151a22">
+<title>안개 산 등반대</title>
+<meta name="description" content="정상에 가려면 가끔 내려가야 한다 — 언덕 오르기와 그 함정, 모의 담금질의 온도와 냉각률, 유전 알고리즘의 선택·교차·돌연변이를 손으로 체험하는 앱">
+<style>
+:root{--bg:#151a22;--card:#1c232e;--card2:#25303d;--fg:#eff3f8;--mut:#a3b0c2;--line:#33425a;
+--a:#7cc4ff;--b:#ff9b5c;--ok:#6fdc9a;--bad:#ff7d7d;--gold:#ffd166;--pur:#b79cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.55}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.2rem;margin:6px 0}
+h1 small{display:block;font-size:.76rem;color:var(--mut);font-weight:400}
+.tabs{display:flex;gap:5px;margin:10px 0}
+.tabs button{flex:1;padding:9px 2px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-size:.84rem;font-weight:600}
+.tabs button.on{background:#24406e;color:#fff;border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:1rem;margin:2px 0 8px}
+.note{font-size:.86rem;color:var(--mut);margin:8px 0 0}
+.note b{color:var(--fg)}
+.btn{padding:11px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#2f6fd0,#7cc4ff);color:#fff;font-weight:800;font-size:.95rem;flex:1}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--fg);font-weight:700}
+.btn.sm{flex:none;padding:7px 11px;font-size:.82rem}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.pill{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.84rem}
+.pill.on{border-color:var(--gold);background:#4a3e1a;color:#fff}
+canvas{display:block;width:100%;border-radius:12px;background:#10141b;margin-top:8px;touch-action:manipulation}
+.say{background:#16304c;border-left:3px solid var(--a);border-radius:8px;padding:9px 11px;font-size:.92rem;margin-top:10px}
+.say b{color:#fff}
+.say.q{border-left-color:var(--b);background:#2e2118}
+.res{margin-top:10px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.res.g{background:#16352a;border:1px solid #2f7a52}
+.res.r{background:#3a1d1d;border:1px solid #8a3a3a}
+.res.y{background:#3a3218;border:1px solid #8a7a3a}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.sl{display:grid;grid-template-columns:86px 1fr 56px;gap:8px;align-items:center;font-size:.86rem;margin-top:8px}
+.sl input{width:100%}
+.sl b{text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stats div{background:var(--card2);border-radius:10px;padding:7px 6px;text-align:center;font-size:.74rem;color:var(--mut)}
+.stats div b{display:block;font-size:1.02rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.big{font-size:1.6rem;font-weight:900;text-align:center;margin-top:8px;font-variant-numeric:tabular-nums}
+.big small{display:block;font-size:.78rem;font-weight:400;color:var(--mut)}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opts button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.9rem}
+.opts button.right{border-color:#6fdc9a;background:#16352a}
+.opts button.wrong{border-color:#ff7d7d;background:#3a1d1d}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bars .d{display:grid;grid-template-columns:88px 1fr 64px;gap:8px;align-items:center;font-size:.84rem}
+.bars .bar{height:16px;border-radius:8px;background:#24406e;transition:width .5s}
+.bars .d b{text-align:right;font-variant-numeric:tabular-nums}
+table.dt{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px;font-variant-numeric:tabular-nums}
+table.dt th,table.dt td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}
+table.dt th{color:var(--mut);font-weight:600}
+.genes{display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.genes span{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1rem;transition:background .3s}
+.genes span.p1{background:#24406e}.genes span.p2{background:#5a3a1a}
+.genes span.cut{margin-right:12px}
+.genes span.mut{background:#5a2626;outline:2px solid #ff7d7d}
+.genes.small span{width:20px;height:26px;font-size:.76rem;border-radius:5px}
+.glab{font-size:.78rem;color:var(--mut);text-align:center;margin-top:8px}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.items div{background:var(--card2);border-radius:8px;padding:5px 2px;text-align:center;font-size:.7rem;color:var(--mut);transition:background .3s}
+.items div b{display:block;font-size:.95rem}
+.items div.in{background:#1f5a3c;color:#fff}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.terms div{background:var(--card2);border-radius:10px;padding:7px 9px;font-size:.82rem}
+.terms div b{color:var(--gold)}
+.sum3{margin-top:12px;background:linear-gradient(135deg,#1d3358,#3a2a5a);border-radius:14px;padding:12px 14px}
+.sum3 ol{margin:4px 0;padding-left:20px;font-size:.92rem}
+.mine{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mine div{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:.88rem}
+.mine button{border:0;background:none;color:var(--mut);font-size:.9rem}
+input[type=text]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#10141b;color:var(--fg);font-size:.92rem}
+.chk{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;margin-top:8px}
+.chk label{display:flex;gap:6px;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--mut);font-size:.78rem;margin-top:18px}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⛰️ 안개 산 등반대<small>정상에 가려면 가끔 내려가야 한다 — 최적화 세 가지 방법</small></h1>
+<div class="tabs">
+  <button class="on" data-tab="t1">① 언덕</button>
+  <button data-tab="t2">② 담금질</button>
+  <button data-tab="t3">③ 유전</button>
+  <button data-tab="t4">④ 배낭</button>
+</div>
+
+<!-- ① -->
+<section id="tab-t1">
+  <div class="card">
+    <h2>🧗 발밑이 높아지는 쪽으로만</h2>
+    <p class="note" style="margin-top:0">위치 0~99, 봉우리 셋(높이 약 70 · 85 · 100). 산을 <b>눌러</b> 등산가를 내려놓으세요. 양옆 한 칸만 보고 더 높은 쪽으로 한 걸음, 더 높은 곳이 없으면 멈춥니다.</p>
+    <div class="row" style="margin-top:8px"><label class="note" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="fog" checked> 🌫️ 안개 (발밑 근처만 보임)</label></div>
+    <canvas id="cvH"></canvas>
+    <div class="row" style="margin-top:8px"><button class="btn" id="hc100">👥 100명 실험</button><button class="btn sec sm" id="hcRe">↺</button></div>
+    <div id="hMsg"></div>
+  </div>
+  <div class="card">
+    <h2>🪤 언덕 오르기의 세 가지 함정</h2>
+    <div class="row"><button class="pill on" data-tr="local">🐸 국소 최적해</button><button class="pill" data-tr="plat">🏜️ 고원</button><button class="pill" data-tr="ridge">🔪 능선</button></div>
+    <canvas id="cvT"></canvas>
+    <div id="trMsg"></div>
+    <div class="say">언덕 오르기는 계산이 아주 빠르고 단순하지만, <b>절대 내려가지 않는다</b>는 그 성질 때문에 갇힙니다. 넓게 둘러보는 <b>탐험</b>과 가까운 곳을 다듬는 <b>활용</b> — 이 둘의 균형이 오늘의 핵심.</div>
+  </div>
+  <div class="card">
+    <h2>🧩 최적화의 세 요소</h2>
+    <div class="terms"><div><b>상태</b> 후보 답 하나 (사출기의 온도·압력·속도 조합)</div><div><b>목적 함수</b> 답의 점수 (불량률이 낮을수록 높게)</div><div><b>상태 공간</b> 가능한 모든 답 = 지형</div><div><b>최적화</b> 가장 높은 봉우리 찾기</div></div>
+    <p class="note">변수가 몇 개만 늘어도 조합은 수백만, 수십억 개 — 모두 해 볼 수 없으니 똑똑하게 찾아야 합니다.</p>
+  </div>
+</section>
+
+<!-- ② -->
+<section id="tab-t2" hidden>
+  <div class="card">
+    <h2>🌡️ 내려갈 확률 = e<sup>−ΔE / T</sup></h2>
+    <p class="note" style="margin-top:0">더 좋은 곳이면 무조건 갑니다. 더 나쁜 곳이면 이 확률로 갑니다. ΔE = 나빠진 정도, T = 온도.</p>
+    <div class="sl"><span>ΔE (나빠짐)</span><input type="range" id="dE" min="1" max="50" value="10"><b id="dEV"></b></div>
+    <div class="sl"><span>온도 T</span><input type="range" id="tT" min="0" max="100" value="80"><b id="tTV"></b></div>
+    <div class="big" id="pBig"></div>
+    <table class="dt" id="pT"></table>
+    <p class="note">조금 손해 보는 길은 자주, 크게 손해 보는 길은 드물게. 온도가 낮아지면 거의 언덕 오르기처럼 좋은 쪽으로만.</p>
+  </div>
+  <div class="card">
+    <h2>❓ 퀴즈 ① 내려갈 확률</h2>
+    <div class="say q">온도가 <b>10</b>일 때, 나빠진 정도가 <b>20</b>인 곳으로 움직일 확률은 대략?</div>
+    <div class="opts" id="q1"><button data-a="61">약 61%</button><button data-a="14">약 14%</button><button data-a="2">약 2%</button></div>
+    <div id="q1Msg"></div>
+  </div>
+  <div class="card">
+    <h2>🔥 모의 담금질 — 달군 뒤 천천히 식히기</h2>
+    <p class="note" style="margin-top:0">시작 온도 50 → 0.5까지, 온도마다 30번 이동(좌우 최대 10칸), 매 단계 온도 × α. 끝에 언덕 오르기로 마무리.</p>
+    <div class="row"><span class="note" style="margin:0">냉각률 α</span><button class="pill on" data-al="0.99">0.99 천천히</button><button class="pill" data-al="0.95">0.95</button><button class="pill" data-al="0.5">0.5 급하게</button></div>
+    <canvas id="cvS"></canvas>
+    <div class="stats"><div>온도<b id="sTv">—</b></div><div>위치<b id="sXv">—</b></div><div>이동 수<b id="sNv">—</b></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="saGo">▶ 한 명 담금질</button><button class="btn sec" id="sa1000">🧪 1000번 실험</button></div>
+    <div class="bars" id="saBars"></div>
+    <div id="saMsg"></div>
+  </div>
+</section>
+
+<!-- ③ -->
+<section id="tab-t3" hidden>
+  <div class="card">
+    <h2>🧬 진화를 흉내 내는 유전 알고리즘</h2>
+    <div class="terms"><div><b>염색체</b> 후보 답 하나</div><div><b>유전자</b> 그 안의 변수 하나</div><div><b>개체군</b> 답들의 모임</div><div><b>적합도</b> 답의 점수</div></div>
+    <p class="note">등산가 한 명이 아니라 <b>무리 전체</b>를 진화시킵니다. 배낭 문제라면 물건 20개를 넣으면 1, 빼면 0 — 20자리 염색체.</p>
+    <div class="genes small" id="encG"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" id="encR">🎲 무작위 염색체</button><span class="note" style="margin:0">가능한 조합 2²⁰ = <b>1,048,576</b>개</span></div>
+  </div>
+  <div class="card">
+    <h2>🎡 누가 부모가 될까 — 룰렛 vs 토너먼트</h2>
+    <p class="note" style="margin-top:0">적합도 <b style="color:#ffd166">70</b> · <b style="color:#7cc4ff">20</b> · <b style="color:#b79cff">10</b>인 세 종류가 10마리씩 30마리. 돌연변이 없이 부모 고르기만 반복하면?</p>
+    <div class="row"><button class="pill on" data-sel="rou">🎡 룰렛 (적합도 비례)</button><button class="pill" data-sel="tour">🥊 토너먼트 (2마리 중 강자)</button><button class="pill" data-sel="rank">🏅 순위 기반</button></div>
+    <canvas id="cvR"></canvas>
+    <div class="row" style="margin-top:8px"><button class="btn" id="selGo">▶ 10세대 진행</button></div>
+    <div id="selMsg"></div>
+  </div>
+  <div class="card">
+    <h2>✂️ 섞고, 가끔 뒤집기 — 교차와 돌연변이</h2>
+    <div class="glab">부모 1</div><div class="genes" id="P1"></div>
+    <div class="glab">부모 2</div><div class="genes" id="P2"></div>
+    <div class="sl"><span>자르는 위치</span><input type="range" id="cut" min="1" max="4" value="2"><b id="cutV"></b></div>
+    <div class="glab">자식</div><div class="genes" id="CH"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sec" id="mutGo">⚡ 돌연변이 (유전자 하나 뒤집기)</button><button class="btn sec sm" id="mutRe">↺</button></div>
+    <div id="cxMsg"></div>
+  </div>
+  <div class="card">
+    <h2>❓ 퀴즈 ② 자식 염색체는</h2>
+    <div class="say q">부모 1 = <b class="mono">1 1 1 0 0</b>, 부모 2 = <b class="mono">0 0 0 1 1</b>. <b>앞에서 두 자리 뒤</b>를 잘라 교차하면 자식은?</div>
+    <div class="opts" id="q2"><button data-a="a" class="mono">1 1 0 1 1</button><button data-a="b" class="mono">1 1 1 0 0</button><button data-a="c" class="mono">0 0 1 1 1</button></div>
+    <div id="q2Msg"></div>
+  </div>
+</section>
+
+<!-- ④ -->
+<section id="tab-t4" hidden>
+  <div class="card">
+    <h2>🎒 배낭 문제를 진화로 풀기</h2>
+    <p class="note" style="margin-top:0">물건 20개(무게·가치), 배낭 용량 <b>150</b>. 넘치면 적합도 0. 개체 30마리 × 60세대, 토너먼트 2, 한 점 교차, 돌연변이 1/20.</p>
+    <div class="chk"><label><input type="checkbox" id="gMut" checked> ⚡ 돌연변이</label><label><input type="checkbox" id="gEli" checked> 👑 엘리트주의 (최고 답 그대로 넘기기)</label></div>
+    <canvas id="cvG"></canvas>
+    <div class="items" id="items"></div>
+    <div class="stats"><div>세대<b id="gGen">0</b></div><div>최고 가치<b id="gBest">—</b></div><div>무게<b id="gW">—</b></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="gaGo">▶ 한 번 진화</button><button class="btn sec" id="ga200">🧪 200번 실험</button></div>
+    <div id="gaMsg"></div>
+    <div class="bars" id="gaBars"></div>
+  </div>
+  <div class="card">
+    <h2>📌 세 줄 정리</h2>
+    <div class="sum3"><ol>
+      <li>언덕 오르기는 빠르지만 <b>국소 최적해, 고원, 능선</b>에 갇힌다.</li>
+      <li>모의 담금질은 온도에 따라 <b>가끔 내려가고</b>, 천천히 식힐수록 정상에 닿을 확률이 높다.</li>
+      <li>유전 알고리즘은 <b>선택, 교차, 돌연변이</b>로 무리를 진화시키며, 탐험과 활용의 균형이 핵심이다.</li>
+    </ol></div>
+  </div>
+  <div class="card">
+    <h2>🤔 생각해 볼 질문</h2>
+    <p class="note" style="margin-top:0">지금 일하는 방식이 혹시 <b>동네 뒷산 꼭대기</b>는 아닐까요? 더 높은 봉우리로 가려고 잠깐 손해를 감수해 볼 만한 일을 적어 보세요. 언제 넓게 둘러보고 언제 다듬을지, 그 <b>온도</b>는 각자의 몫입니다. (이 기기에만 저장)</p>
+    <div class="row" style="margin-top:8px"><input type="text" id="myIn" maxlength="60" placeholder="예: 익숙한 엑셀 대신 파이썬으로 정리해 보기"><button class="btn sm" id="myAdd">추가</button></div>
+    <div class="mine" id="mine"></div>
+  </div>
+</section>
+
+<footer>© 2026 정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">blog.naver.com/omyman</a><br>지능 04 부록 · 인터넷 없이 동작</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
+const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function prep(cv,ratio){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||320,h=Math.round(w*ratio);
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h};}
+function T(c,s,x,y,col,size,al,bl,wt){c.fillStyle=col;c.font=`${wt||''} ${size||12}px -apple-system,"Malgun Gothic",sans-serif`;c.textAlign=al||'center';c.textBaseline=bl||'middle';c.fillText(s,x,y);}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function single(sel,attr,fn){$$(sel).forEach(b=>b.onclick=()=>{$$(sel).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr]);});}
+function quiz(id,ans,fn){$$(`#${id} button`).forEach(b=>b.onclick=()=>{const ok=b.dataset.a===ans;$$(`#${id} button`).forEach(x=>x.className=(x.className.includes('mono')?'mono ':'')+(x.dataset.a===ans?'right':x===b?'wrong':''));vib(ok?[30,40,60]:80);$(`#${id}Msg`).innerHTML=fn(ok);});}
+const pct=v=>(v*100).toLocaleString(undefined,{maximumFractionDigits:v<0.01?3:1})+'%';
+
+/* ===== 지형 ===== */
+const F=[];for(let x=0;x<100;x++)F.push(70*Math.exp(-(((x-20)/14)**2))+85*Math.exp(-(((x-50)/14)**2))+100*Math.exp(-(((x-82)/14)**2)));
+const PEAKS={20:'#ff9b5c',50:'#b79cff',82:'#6fdc9a'};
+function hc(x){const path=[x];for(;;){let b=x;for(const n of[x-1,x+1])if(n>=0&&n<100&&F[n]>F[b])b=n;if(b===x)return path;x=b;path.push(x);}}
+function drawLand(c,w,h,opt){opt=opt||{};const L=8,R=w-8,top=22,bot=h-(opt.strip?30:16),X=x=>L+x/99*(R-L),Y=v=>bot-(v/108)*(bot-top);
+  c.beginPath();c.moveTo(X(0),bot);for(let x=0;x<100;x++)c.lineTo(X(x),Y(F[x]));c.lineTo(X(99),bot);c.closePath();
+  const g=c.createLinearGradient(0,top,0,bot);g.addColorStop(0,'#3b6f54');g.addColorStop(1,'#1a2c24');c.fillStyle=g;c.fill();c.strokeStyle='#6fdc9a';c.lineWidth=2;c.beginPath();for(let x=0;x<100;x++)x?c.lineTo(X(x),Y(F[x])):c.moveTo(X(x),Y(F[x]));c.stroke();
+  [[20,'≈70'],[50,'≈85'],[82,'100 정상']].forEach(([x,l])=>T(c,l,X(x),Y(F[x])-11,PEAKS[x],10.5,'center','middle','700'));
+  return{X,Y,bot,L,R};}
+
+/* ===== ① 언덕 오르기 ===== */
+let climbers=[],hcTimer=null,hc100res=null;
+function hDraw(){const {c,w,h}=prep($('#cvH'),0.56);c.clearRect(0,0,w,h);const G=drawLand(c,w,h,{strip:true});
+  if($('#fog').checked&&climbers.length){c.save();c.fillStyle='rgba(16,20,27,.86)';c.beginPath();c.rect(0,0,w,h);climbers.forEach(cl=>{const cx=G.X(cl.x);c.moveTo(cx+38,G.Y(F[cl.x]));c.arc(cx,G.Y(F[cl.x]),38,0,Math.PI*2,true);});c.fill('evenodd');c.restore();}
+  else if($('#fog').checked&&!hc100res){c.fillStyle='rgba(16,20,27,.55)';c.fillRect(0,0,w,h);T(c,'🌫️ 안개 — 산을 눌러 등산가를 내려놓으세요',w/2,h/2,'#eff3f8',12.5);}
+  if(hc100res){const bw=(G.R-G.L)/100;hc100res.forEach((p,x)=>{c.fillStyle=PEAKS[p];c.fillRect(G.L+x*bw-bw/2+bw*0.5,G.bot+6,bw+0.5,10);});T(c,'출발점 색 = 도착한 봉우리',G.L,G.bot+22,'#a3b0c2',9.5,'left');}
+  climbers.forEach(cl=>{c.beginPath();c.arc(G.X(cl.x),G.Y(F[cl.x])-6,6,0,7);c.fillStyle=cl.done?PEAKS[cl.x]||'#ffd166':'#ffd166';c.fill();c.strokeStyle='#000';c.lineWidth=1;c.stroke();});
+  return G;}
+$('#cvH').addEventListener('click',e=>{if(hcTimer)return;const r=e.target.getBoundingClientRect(),w=r.width,L=8,R=w-8;let x=Math.round((e.clientX-r.left-L)/(R-L)*99);x=Math.max(0,Math.min(99,x));
+  hc100res=null;const path=hc(x),cl={x,done:false};climbers=[cl];let i=0;vib(10);
+  hcTimer=setInterval(()=>{i++;if(i>=path.length){clearInterval(hcTimer);hcTimer=null;cl.done=true;hDraw();const top=cl.x===82;vib(top?[30,40,60]:60);
+    $('#hMsg').innerHTML=`<div class="res ${top?'g':'r'}">${top?`🏔️ 위치 ${x}에서 출발해 <b>100 정상</b>에 도착! 가장 높은 봉우리의 기슭에서 출발한 운 좋은 경우입니다.`:`😓 위치 ${x}에서 출발해 높이 ${Math.round(F[cl.x])} 봉우리(위치 ${cl.x})에서 멈췄습니다. 양옆 모두 낮으니 <b>"여기가 정상"</b>이라고 착각 — 국소 최적해. 안개를 끄고 보면 더 높은 봉우리가 보이지요?`} 걸음 수 ${path.length-1}.</div>`;return;}
+    cl.x=path[i];hDraw();},60);});
+$('#fog').onchange=hDraw;
+$('#hc100').onclick=()=>{if(hcTimer)return;hc100res=[];const cnt={20:0,50:0,82:0};for(let x=0;x<100;x++){const p=hc(x);const e=p[p.length-1];hc100res.push(e);cnt[e]++;}
+  climbers=[20,50,82].map(x=>({x,done:true}));hDraw();vib(30);
+  $('#hMsg').innerHTML=`<div class="res y">👥 시작점 0~99에서 100명이 언덕 오르기: <b style="color:#6fdc9a">100 정상 ${cnt[82]}명</b> · <span style="color:#b79cff">85 봉우리 ${cnt[50]}명</span> · <span style="color:#ff9b5c">70 봉우리 ${cnt[20]}명</span>. 정상에 닿는 건 <b>가장 높은 봉우리의 기슭(위치 66~99)</b>에서 출발한 사람뿐 — 결국 <b>어디서 출발하느냐</b> 운. 시작점을 바꿔 여러 번 하는 방법도 있지만, 더 근본적인 방법은 <b>가끔 내려가는 것을 허락</b>하는 것!</div>`;};
+$('#hcRe').onclick=()=>{climbers=[];hc100res=null;$('#hMsg').innerHTML='';hDraw();};
+/* 함정 */
+let trM='local',trTimer=null;
+function trDraw(){clearInterval(trTimer);const {c,w,h}=prep($('#cvT'),0.5);
+  if(trM==='ridge'){const N=11,s=Math.min(w,h)/N*0.92,ox=(w-N*s)/2,oy=(h-N*s)/2;const val=(i,j)=>{const d=Math.abs(i-j);return d===0?40+i*5:Math.max(0,22-d*6+i);};
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){const v=val(i,j);c.fillStyle=`hsl(${150-v*1.2},45%,${12+v*0.55}%)`;c.fillRect(ox+i*s,oy+(N-1-j)*s,s-1,s-1);}
+    const P=(i,j)=>[ox+i*s+s/2,oy+(N-1-j)*s+s/2];const [px,py]=P(4,4);c.beginPath();c.arc(px,py,s*0.32,0,7);c.fillStyle='#ffd166';c.fill();
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const [qx,qy]=P(4+dx,4+dy);c.strokeStyle='#ff7d7d';c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(px+(qx-px)*0.8,py+(qy-py)*0.8);c.stroke();T(c,'↓',qx,qy,'#ff7d7d',12,'center','middle','800');});
+    const [ax,ay]=P(5,5);c.strokeStyle='#6fdc9a';c.setLineDash([4,3]);c.beginPath();c.moveTo(px,py);c.lineTo(ax,ay);c.stroke();c.setLineDash([]);T(c,'↗ 오르막',ax+4,ay-10,'#6fdc9a',10.5,'left');
+    T(c,'밝을수록 높음 — 대각선이 칼날 능선',8,12,'#a3b0c2',10,'left');
+    $('#trMsg').innerHTML='<div class="say">칼날처럼 좁게 솟은 <b>능선</b>. 동서남북으로만 걸으면 매번 옆으로 <b>떨어지는 방향(↓)</b>만 보여서, 대각선 위로 계속 이어지는 오르막을 따라가지 못하고 멈춥니다.</div>';return;}
+  const plat=trM==='plat';const Fp=x=>plat?(x<30?x*1.6:x<75?48+Math.sin(x)*0.02:48+(x-75)*2.0):(40*Math.exp(-(((x-28)/12)**2))+95*Math.exp(-(((x-75)/10)**2)));
+  const L=10,R=w-10,bot=h-14,top=22,X=x=>L+x/99*(R-L),Y=v=>bot-(v/105)*(bot-top);
+  const step=(x)=>{let b=x;for(const n of[x-1,x+1])if(n>=0&&n<100&&Fp(n)>Fp(b)+(plat?0.5:0))b=n;return b;};
+  let x=plat?50:10,stopped=false;
+  const frame=()=>{c.clearRect(0,0,w,h);c.beginPath();c.moveTo(X(0),bot);for(let t=0;t<100;t++)c.lineTo(X(t),Y(Fp(t)));c.lineTo(X(99),bot);c.closePath();c.fillStyle='#24382e';c.fill();c.strokeStyle='#6fdc9a';c.lineWidth=2;c.beginPath();for(let t=0;t<100;t++)t?c.lineTo(X(t),Y(Fp(t))):c.moveTo(X(t),Y(Fp(t)));c.stroke();
+    if(!plat){T(c,'진짜 정상',X(75),Y(95)-11,'#6fdc9a',10.5,'center','middle','700');}else{T(c,'평평한 고원 — 양옆 높이 차이 거의 0',X(52),Y(48)-14,'#ffd166',10.5);T(c,'정상 →',X(95),Y(Fp(95))-12,'#6fdc9a',10.5);}
+    c.beginPath();c.arc(X(x),Y(Fp(x))-6,6,0,7);c.fillStyle=stopped?'#ff7d7d':'#ffd166';c.fill();if(stopped)T(c,'멈춤!',X(x),Y(Fp(x))-22,'#ff7d7d',11,'center','middle','800');};
+  frame();trTimer=setInterval(()=>{const n=step(x);if(n===x){stopped=true;frame();clearInterval(trTimer);return;}x=n;frame();},70);
+  $('#trMsg').innerHTML=plat?'<div class="say">어느 쪽으로 가도 높이가 거의 같은 <b>고원</b>. 더 높은 이웃이 안 보이니 방향을 잡지 못하고 멈춥니다(정상은 저 오른쪽인데).</div>':'<div class="say">주변에서는 가장 높지만 전체에서는 가장 높지 않은 봉우리 = <b>국소 최적해</b>. 우물 안 개구리처럼 "여기가 꼭대기"라고 착각합니다.</div>';}
+single('[data-tr]','tr',m=>{trM=m;trDraw();});
+
+/* ===== ② 담금질 ===== */
+function pDraw(){const d=+$('#dE').value,t=Math.max(0.5,+$('#tT').value);$('#dEV').textContent=d;$('#tTV').textContent=t;const p=Math.exp(-d/t);
+  $('#pBig').innerHTML=`${pct(p)}<small>e^(−${d} / ${t}) — 이만큼의 확률로 내리막을 받아들임</small>`;$('#pBig').style.color=p>0.5?'#ff9b5c':p>0.05?'#ffd166':'#7cc4ff';
+  $('#pT').innerHTML='<tr><th>ΔE = 10일 때</th><th>T = 100</th><th>T = 10</th><th>T = 1</th></tr><tr><td>내려갈 확률</td><td>약 90%</td><td>약 37%</td><td>0.005% (만분의 1 미만)</td></tr>';}
+['dE','tT'].forEach(id=>$('#'+id).addEventListener('input',pDraw));
+quiz('q1','14',ok=>`<div class="res ${ok?'g':'r'}">${ok?'🎉 정답!':'아쉽네요.'} 20 ÷ 10 = 2 → e<sup>−2</sup> = 0.135, 약 <b>14%</b>. 나빠진 정도가 두 배(10 → 20)가 되니 확률은 37%에서 14%로 <b>절반보다도</b> 작아졌습니다. 지수 함수라 조금만 커져도 확 줄어요.</div>`);
+let al=0.99,saTimer=null;
+function saRun(alpha,R){let x=Math.floor(R()*100),t=50;const trace=[];while(t>0.5){for(let k=0;k<30;k++){let n=x+Math.floor(R()*21)-10;n=Math.max(0,Math.min(99,n));const d=F[n]-F[x];if(d>=0||R()<Math.exp(d/t))x=n;}trace.push([t,x]);t*=alpha;}const p=hc(x);return{end:p[p.length-1],trace,start:trace.length?trace[0][1]:x};}
+function sDraw(st){const {c,w,h}=prep($('#cvS'),0.5);c.clearRect(0,0,w,h);const G=drawLand(c,w,h);
+  if(st){const hot=Math.min(1,st.t/50);c.fillStyle=`rgba(255,${Math.round(120-hot*60)},60,${0.12+hot*0.2})`;c.fillRect(0,0,w,h);(st.hist||[]).forEach((x,i,a)=>{c.globalAlpha=0.15+0.85*i/a.length;c.beginPath();c.arc(G.X(x),G.Y(F[x])-5,3,0,7);c.fillStyle='#ffd166';c.fill();});c.globalAlpha=1;
+    c.beginPath();c.arc(G.X(st.x),G.Y(F[st.x])-6,7,0,7);c.fillStyle=st.done?(PEAKS[st.x]||'#ffd166'):'#ffd166';c.fill();c.strokeStyle='#000';c.stroke();
+    const gw=90;c.fillStyle='#1c2430';c.fillRect(26,8,gw,8);c.fillStyle='#ff7d4a';c.fillRect(26,8,gw*Math.log(Math.max(st.t,0.5)/0.5)/Math.log(100),8);T(c,'🌡️',14,12,'#fff',11);}}
+$$('[data-al]').forEach(b=>b.onclick=()=>{$$('[data-al]').forEach(x=>x.classList.toggle('on',x===b));al=+b.dataset.al;});
+$('#saGo').onclick=()=>{clearInterval(saTimer);const R=rng(Math.floor(Math.random()*1e9));const r=saRun(al,R);let i=0;const hist=[];const per=Math.max(1,Math.ceil(r.trace.length/90));
+  saTimer=setInterval(()=>{if(i>=r.trace.length){clearInterval(saTimer);saTimer=null;sDraw({t:0.5,x:r.end,hist,done:true});$('#sTv').textContent='0.5';$('#sXv').textContent=r.end;$('#sNv').textContent=(r.trace.length*30).toLocaleString();vib(r.end===82?[30,40,60]:60);
+      $('#saMsg').innerHTML=`<div class="res ${r.end===82?'g':'r'}">${r.end===82?'🏔️ <b>100 정상</b> 도착!':`높이 ${Math.round(F[r.end])} 봉우리에서 끝났습니다.`} 뜨거울 때는 이리저리 튀며 넓게 <b>탐험</b>하고, 식으면서 좋은 쪽으로만 <b>다듬었습니다</b>. 몇 번 더 눌러 보거나 1000번 실험으로 비교해 보세요.</div>`;return;}
+    const [t,x]=r.trace[i];hist.push(x);if(hist.length>40)hist.shift();sDraw({t,x,hist});$('#sTv').textContent=t.toFixed(1);$('#sXv').textContent=x;$('#sNv').textContent=((i+1)*30).toLocaleString();i+=per;},45);};
+$('#sa1000').onclick=()=>{const btn=$('#sa1000');btn.disabled=true;$('#saBars').innerHTML='<div class="note">계산 중…</div>';const res={};const al3=[0.99,0.95,0.5];let k=0;
+  const next=()=>{if(k>=3){btn.disabled=false;showSa(res);return;}const a=al3[k],R=rng(7+k);let ok=0,steps=0;for(let n=0;n<1000;n++){const r=saRun(a,R);if(r.end===82)ok++;steps=r.trace.length*30;}res[a]={ok,steps};k++;setTimeout(next,10);};setTimeout(next,20);};
+function showSa(res){let hcCnt=0;for(let x=0;x<100;x++){const p=hc(x);if(p[p.length-1]===82)hcCnt++;}
+  const rows=[['언덕 오르기',hcCnt/100,'—']].concat([0.99,0.95,0.5].map(a=>[`담금질 α ${a}`,res[a].ok/1000,res[a].steps.toLocaleString()+'번']));
+  $('#saBars').innerHTML='<div class="note" style="margin:0">100 정상에 닿은 비율 · 한 번에 드는 이동 수</div>'+rows.map(([l,v,s])=>`<div class="d"><span>${l}</span><div class="bar" style="width:${Math.max(3,v*100)}%;background:${v>0.7?'#6fdc9a':v>0.5?'#ffd166':'#ff9b5c'}"></div><b>${pct(v)}</b></div><div class="note" style="margin:-4px 0 0 96px;font-size:.74rem">이동 ${s}</div>`).join('');
+  $('#saMsg').innerHTML=`<div class="say">천천히 식힐수록(α 0.99) 정상 비율이 높고, 급하게 식히면(α 0.5) 언덕 오르기와 별 차이가 없습니다 — 급하게 식히면 금속도 알고리즘도 <b>결함</b>이 생깁니다. 대신 천천히 식힐수록 <b>계산 시간</b>이 깁니다. 시간과 품질 사이의 선택. <span style="color:#a3b0c2">(원고의 실험값 85% · 67% · 44%와 같은 조건, 난수만 달라 결과가 몇 %p 다를 수 있음)</span></div>`;}
+
+/* ===== ③ 유전 ===== */
+let enc=[];function encDraw(){if(!enc.length)enc=Array.from({length:20},()=>Math.random()<0.3?1:0);$('#encG').innerHTML=enc.map(g=>`<span class="${g?'p1':''}" style="${g?'':'background:#25303d'}">${g}</span>`).join('');}
+$('#encR').onclick=()=>{enc=[];encDraw();vib(10);};
+let selM='rou',selHist=null;const FIT=[70,20,10],COL=['#ffd166','#7cc4ff','#b79cff'];
+function selSim(){const R=rng(Math.floor(Math.random()*1e9));let pop=[];for(let t=0;t<3;t++)for(let i=0;i<10;i++)pop.push(t);const hist=[pop.slice()];
+  for(let g=0;g<10;g++){const np=[];for(let i=0;i<30;i++){let pick;if(selM==='rou'){const tot=pop.reduce((s,t)=>s+FIT[t],0);let r=R()*tot;for(const t of pop){r-=FIT[t];if(r<=0){pick=t;break;}}if(pick===undefined)pick=pop[29];}
+      else if(selM==='tour'){const a=pop[Math.floor(R()*30)],b=pop[Math.floor(R()*30)];pick=FIT[a]>=FIT[b]?a:b;if(FIT[a]===FIT[b])pick=a;}
+      else{const ord=pop.map((t,i)=>[FIT[t]+R()*1e-6,t]).sort((x,y)=>x[0]-y[0]);const tot=30*31/2;let r=R()*tot;for(let k=0;k<30;k++){r-=k+1;if(r<=0){pick=ord[k][1];break;}}if(pick===undefined)pick=ord[29][1];}
+      np.push(pick);}pop=np;hist.push(pop.slice());}return hist;}
+function selDraw(){const {c,w,h}=prep($('#cvR'),0.5);c.clearRect(0,0,w,h);
+  if(!selHist){const cx=w/2,cy=h/2,r=Math.min(w,h)*0.38;let a=-Math.PI/2;const sh=selM==='rou'?FIT.map(f=>f/100):selM==='tour'?[0.5556,0.3333,0.1111]:[0.5484,0.3333,0.1183];const lab=['적합도 70','20','10'];
+    sh.forEach((s,i)=>{c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,r,a,a+s*Math.PI*2);c.closePath();c.fillStyle=COL[i];c.globalAlpha=.85;c.fill();c.globalAlpha=1;const m=a+s*Math.PI;T(c,`${lab[i]} ${Math.round(s*100)}%`,cx+Math.cos(m)*r*0.62,cy+Math.sin(m)*r*0.62,'#10141b',11,'center','middle','800');a+=s*Math.PI*2;});
+    T(c,selM==='rou'?'한 마리를 뽑을 때 종류별 확률 (룰렛)':selM==='tour'?'종류별로 뽑힐 확률 (토너먼트, 처음 세대)':'종류별로 뽑힐 확률 (순위 기반, 처음 세대)',8,12,'#a3b0c2',10,'left');return;}
+  const L=40,R=w-10,top=12,bot=h-24,bw=(R-L)/11;selHist.forEach((pop,g)=>{let y=bot;[0,1,2].forEach(t=>{const n=pop.filter(v=>v===t).length,hh=n/30*(bot-top);c.fillStyle=COL[t];c.fillRect(L+g*bw+2,y-hh,bw-4,hh);y-=hh;});T(c,g+'',L+g*bw+bw/2,bot+10,'#55667f',9.5);});
+  T(c,'세대 →',L-4,bot+10,'#55667f',9.5,'right');T(c,'30마리',L-6,top+6,'#55667f',9.5,'right');}
+single('[data-sel]','sel',m=>{selM=m;selHist=null;$('#selMsg').innerHTML='';selDraw();});
+$('#selGo').onclick=()=>{selHist=selSim();selDraw();vib(20);const last=selHist[10],n0=last.filter(v=>v===0).length;const dead=[1,2].filter(t=>!last.includes(t)).length;
+  $('#selMsg').innerHTML=`<div class="res ${n0>=29?'r':'y'}">10세대 뒤 노란(적합도 70) 자손 <b>${n0}/30</b>${dead?`, 사라진 종류 ${dead}개`:''}. ${selM==='rou'?'첫째가 룰렛의 70%를 차지해 몇 세대 만에 개체군이 첫째의 자손으로 채워집니다 — <b>조기 수렴</b>, 다양성이 사라짐.':selM==='tour'?'토너먼트: 몇 마리를 무작위로 뽑아 그중 강자를 고릅니다. 약한 개체끼리 붙으면 약한 쪽도 뽑혀 <b>기회가 남습니다</b>.':'순위 기반: 점수 대신 순위로 나눠, 점수가 압도적이어도 독식하지 못합니다.'} (실제로는 교차·돌연변이가 새 다양성을 만듭니다. 누를 때마다 결과가 조금씩 다릅니다)</div>`;};
+const P1=[1,1,1,0,0],P2=[0,0,0,1,1];let child=null,mutAt=-1;
+function cxDraw(){const k=+$('#cut').value;$('#cutV').textContent=k+'자리 뒤';const g=(a,cls,i0)=>a.map((v,i)=>`<span class="${cls(i)} ${i===k-1?'cut':''}">${v}</span>`).join('');
+  $('#P1').innerHTML=g(P1,i=>i<k?'p1':'',0);$('#P2').innerHTML=g(P2,i=>i>=k?'p2':'',0);$('#P1').querySelectorAll('span').forEach((s,i)=>{if(i>=k)s.style.opacity=.35;});$('#P2').querySelectorAll('span').forEach((s,i)=>{if(i<k)s.style.opacity=.35;});
+  child=P1.slice(0,k).concat(P2.slice(k));if(mutAt>=0)child[mutAt]=1-child[mutAt];
+  $('#CH').innerHTML=child.map((v,i)=>`<span class="${i===mutAt?'mut':i<k?'p1':'p2'} ${i===k-1?'cut':''}">${v}</span>`).join('');
+  const s=child.join(''),novel=s!==P1.join('')&&s!==P2.join('');
+  $('#cxMsg').innerHTML=`<div class="say">앞 ${k}자리는 부모 1, 뒤 ${5-k}자리는 부모 2 → 자식 <b class="mono">${child.join(' ')}</b>${novel?' — 두 부모 어느 쪽에도 없던 <b>새 조합</b>':''}.${mutAt>=0?` ⚡ ${mutAt+1}번째 유전자가 뒤집혔습니다. 작은 변화가 개체군에 <b>없던 가능성</b>을 만듭니다.`:''} <b>교차</b>는 가진 좋은 답을 다듬고, <b>돌연변이</b>는 새로운 곳을 탐험합니다.</div>`;}
+$('#cut').addEventListener('input',()=>{mutAt=-1;cxDraw();});$('#mutGo').onclick=()=>{mutAt=Math.floor(Math.random()*5);vib(25);cxDraw();};$('#mutRe').onclick=()=>{mutAt=-1;cxDraw();};
+quiz('q2','a',ok=>`<div class="res ${ok?'g':'r'}">${ok?'🎉 정답!':'아쉽네요.'} 앞 두 자리는 부모 1의 <b class="mono">1 1</b>, 나머지 세 자리는 부모 2의 <b class="mono">0 1 1</b> → <b class="mono">1 1 0 1 1</b>. 위 교차 실험에서 자르는 위치를 2로 두면 똑같이 나옵니다. 자르는 위치에 따라 자식이 달라져요.</div>`);
+
+/* ===== ④ 배낭 GA ===== */
+const W=[7,35,11,9,28,14,31,7,28,10,14,7,16,34,28,34,35,32,26,20],V=[44,34,34,42,35,30,56,37,44,59,50,12,50,26,12,24,42,55,10,46],CAP=150;
+const ICON=['🔦','⛺','🧭','🥾','🍳','🧴','📷','🩹','🪑','🔋','🗺️','🧦','🧥','🎸','📚','🏸','🛶','🪵','🥫','🍫'];
+const OPT=(()=>{const b=new Array(CAP+1).fill(0);for(let i=0;i<20;i++)for(let c=CAP;c>=W[i];c--)b[c]=Math.max(b[c],b[c-W[i]]+V[i]);return b[CAP];})();
+const fit=ch=>{let w=0,v=0;for(let i=0;i<20;i++)if(ch[i]){w+=W[i];v+=V[i];}return w>CAP?0:v;};
+const wOf=ch=>ch.reduce((s,g,i)=>s+(g?W[i]:0),0);
+function ga(R,mut,eli,rec){let pop=Array.from({length:30},()=>Array.from({length:20},()=>R()<0.25?1:0));const curve=[];let fs;
+  for(let g=0;g<60;g++){fs=pop.map(fit);let bi=0;for(let i=1;i<30;i++)if(fs[i]>fs[bi])bi=i;if(rec)curve.push([fs[bi],pop[bi].slice()]);
+    const np=eli?[pop[bi].slice()]:[];const tour=()=>{const a=Math.floor(R()*30),b=Math.floor(R()*30);return fs[a]>=fs[b]?pop[a]:pop[b];};
+    while(np.length<30){const p1=tour(),p2=tour(),cut=1+Math.floor(R()*19);let ch=p1.slice(0,cut).concat(p2.slice(cut));if(mut)ch=ch.map(x=>R()<1/20?1-x:x);np.push(ch);}pop=np;}
+  fs=pop.map(fit);let bi=0;for(let i=1;i<30;i++)if(fs[i]>fs[bi])bi=i;if(rec)curve.push([fs[bi],pop[bi].slice()]);return{best:fs[bi],ch:pop[bi],curve};}
+function itemsDraw(ch){$('#items').innerHTML=W.map((w,i)=>`<div class="${ch&&ch[i]?'in':''}">${ICON[i]}<b>${V[i]}</b>무게 ${w}</div>`).join('');}
+let gaCurves=[];
+function gDraw(upto){const {c,w,h}=prep($('#cvG'),0.45);c.clearRect(0,0,w,h);const L=34,R=w-10,top=14,bot=h-22,X=g=>L+g/60*(R-L),Y=v=>bot-(v/(OPT*1.05))*(bot-top);
+  c.strokeStyle='#1c2430';[0,100,200,300,400].forEach(v=>{c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();T(c,v+'',L-4,Y(v),'#55667f',9.5,'right');});
+  c.strokeStyle='#6fdc9a';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(OPT));c.lineTo(R,Y(OPT));c.stroke();c.setLineDash([]);T(c,`최고 답 ${OPT} (동적계획법)`,R,Y(OPT)-9,'#6fdc9a',10,'right');
+  gaCurves.forEach((cv,k)=>{const last=k===gaCurves.length-1,n=last?upto:cv.length;c.strokeStyle=last?'#ffd166':'rgba(124,196,255,.35)';c.lineWidth=last?2.5:1.2;c.beginPath();for(let g=0;g<n;g++){const p=[X(g),Y(cv[g][0])];g?c.lineTo(...p):c.moveTo(...p);}c.stroke();});
+  T(c,'세대 →',R,bot+13,'#55667f',9.5,'right');}
+let gaTimer=null;
+$('#gaGo').onclick=()=>{clearInterval(gaTimer);const r=ga(rng(Math.floor(Math.random()*1e9)),$('#gMut').checked,$('#gEli').checked,true);gaCurves.push(r.curve);if(gaCurves.length>6)gaCurves.shift();let g=1;
+  gaTimer=setInterval(()=>{const [b,ch]=r.curve[g-1];gDraw(g);itemsDraw(ch);$('#gGen').textContent=g-1;$('#gBest').textContent=b;$('#gW').textContent=wOf(ch)+' / 150';
+    if(g>=r.curve.length){clearInterval(gaTimer);gaTimer=null;const ok=r.best===OPT;vib(ok?[30,40,60]:40);$('#gaMsg').innerHTML=`<div class="res ${ok?'g':'y'}">${ok?`🎉 최고 답 <b>${OPT}</b>을 찾았습니다!`:`최종 ${r.best} — 최고 답 ${OPT}의 ${(r.best/OPT*100).toFixed(1)}%.`} 확인한 답은 30 × 60 = <b>1,800개</b>, 전체 조합 1,048,576개의 <b>0.2%도 안 됩니다</b>.</div>`;return;}g++;},40);};
+$('#ga200').onclick=()=>{const btn=$('#ga200');btn.disabled=true;$('#gaBars').innerHTML='<div class="note">계산 중…</div>';const cf=[['모두 켬',true,true],['돌연변이 끔',false,true],['엘리트주의 끔',true,false]];const out=[];let k=0;
+  const next=()=>{if(k>=3){btn.disabled=false;$('#gaBars').innerHTML='<div class="note" style="margin:0">200번 실험 — 최고 답을 찾은 횟수 · 평균(최고 답 대비)</div>'+out.map(([l,hit,avg])=>`<div class="d"><span>${l}</span><div class="bar" style="width:${Math.max(3,hit/2)}%;background:${hit>60?'#6fdc9a':'#ff9b5c'}"></div><b>${hit}/200</b></div><div class="note" style="margin:-4px 0 0 96px;font-size:.74rem">평균 ${avg.toFixed(1)} (${(avg/OPT*100).toFixed(1)}%)</div>`).join('');
+      $('#gaMsg').innerHTML='<div class="say"><b>다듬기(교차)와 탐험(돌연변이)</b>, 그리고 <b>좋은 답을 지키는 장치(엘리트주의)</b>가 함께 있어야 진화가 제대로 일어납니다. 돌연변이를 빼면 개체군이 비슷해져 더 나아가지 못하고, 엘리트주의를 빼면 찾았던 좋은 답을 잃어버리기도 합니다. <span style="color:#a3b0c2">(물건 목록은 앱용으로 새로 만든 것이라 원고의 595와 값이 다릅니다)</span></div>';return;}
+    const [l,m,e]=cf[k],R=rng(1+k);let hit=0,sum=0;for(let n=0;n<200;n++){const r=ga(R,m,e,false);if(r.best===OPT)hit++;sum+=r.best;}out.push([l,hit,sum/200]);k++;setTimeout(next,10);};setTimeout(next,20);};
+
+/* 나의 예 */
+const MK='fogsummit.mine';let mine=[];try{mine=JSON.parse(localStorage.getItem(MK)||'[]');if(!Array.isArray(mine))mine=[];}catch(e){mine=[];}
+const saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(mine));}catch(e){}};
+function drawMine(){$('#mine').innerHTML=mine.length?mine.map((m,i)=>`<div><span>⛰️ ${esc(m)}</span><button data-d="${i}" aria-label="지우기">✕</button></div>`).join(''):'<p class="note">익숙한 방법을 잠시 내려놓는 것이 모의 담금질의 내리막입니다.</p>';
+  $$('#mine button').forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.d,1);saveM();drawMine();});}
+$('#myAdd').onclick=()=>{const v=$('#myIn').value.trim();if(!v)return;mine.unshift(v);mine=mine.slice(0,30);saveM();$('#myIn').value='';drawMine();toast('더 높은 봉우리 후보 추가!');};
+$('#myIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#myAdd').click();});
+
+/* 탭 */
+function redraw(){if(!$('#tab-t1').hidden){hDraw();trDraw();}if(!$('#tab-t2').hidden&&!saTimer)sDraw();if(!$('#tab-t3').hidden){selDraw();}if(!$('#tab-t4').hidden&&!gaTimer)gDraw(gaCurves.length?gaCurves[gaCurves.length-1].length:0);}
+function show(t){$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));['t1','t2','t3','t4'].forEach(k=>$('#tab-'+k).hidden=k!==t);redraw();window.scrollTo(0,0);}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(redraw,120);});
+hDraw();trDraw();pDraw();encDraw();cxDraw();itemsDraw();drawMine();
+window.__OPT=OPT;
+})();
+</script>
+</body>
+</html>
